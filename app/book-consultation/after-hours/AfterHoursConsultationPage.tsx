@@ -24,8 +24,8 @@ const AFTER_HOURS_OPTION = {
   type: 'after-hours',
   name: 'After Hours Consultation',
   duration: '1 hr',
-  price: 550,
-  stripeAmount: 55000,
+  price: 600,
+  stripeAmount: 60000,
   description:
     'For urgent consultations outside of regular business hours. Available M-F 5:30 PM - 9:00 PM and 9:00 AM - 12:00 PM Saturday and Sunday.',
 };

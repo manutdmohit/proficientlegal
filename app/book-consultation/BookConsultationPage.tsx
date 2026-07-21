@@ -52,28 +52,28 @@ const CONSULTATION_OPTIONS = [
     color: 'from-green-600 to-green-700',
     url: '/book-consultation/targeted',
   },
-  {
-    type: 'fast',
-    name: 'Fast Consultation',
-    duration: '10 mins',
-    price: 110,
-    description:
-      'A quick consultation for urgent legal questions that need immediate guidance and direction.',
-    features: [
-      'Urgent legal advice',
-      'Immediate guidance',
-      'Quick direction',
-      'Emergency support',
-    ],
-    icon: Zap,
-    color: 'from-orange-600 to-orange-700',
-    url: '/book-consultation/fast',
-  },
+  // {
+  //   type: 'fast',
+  //   name: 'Fast Consultation',
+  //   duration: '10 mins',
+  //   price: 110,
+  //   description:
+  //     'A quick consultation for urgent legal questions that need immediate guidance and direction.',
+  //   features: [
+  //     'Urgent legal advice',
+  //     'Immediate guidance',
+  //     'Quick direction',
+  //     'Emergency support',
+  //   ],
+  //   icon: Zap,
+  //   color: 'from-orange-600 to-orange-700',
+  //   url: '/book-consultation/fast',
+  // },
   {
     type: 'after-hours',
     name: 'After Hours Consultation',
     duration: '1 hr',
-    price: 550,
+    price: 600,
     description:
       'For urgent consultations outside of regular business hours with flexible evening and weekend availability.',
     features: [
