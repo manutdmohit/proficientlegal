@@ -73,7 +73,7 @@ const CONSULTATION_OPTIONS = [
     type: 'after-hours',
     name: 'After Hours Consultation',
     duration: '1 hr',
-    price: 600,
+    price: 660,
     description:
       'For urgent consultations outside of regular business hours with flexible evening and weekend availability.',
     features: [
