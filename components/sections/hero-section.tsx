@@ -19,7 +19,7 @@ export function HeroSection() {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
   const [currentImageSrc, setCurrentImageSrc] = useState(
-    '/sydney-opera-house-hq.png'
+    '/sydney-opera-house-hq.png',
   );
 
   return (

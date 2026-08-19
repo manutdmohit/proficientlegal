@@ -51,8 +51,7 @@ export function GoogleReviewsSlider() {
           disableOnInteraction: false,
         },
         pagination: {
-          el: '.swiper-pagination',
-          clickable: true,
+          enabled: false,
         },
         navigation: {
           nextEl: '.swiper-button-next',
@@ -171,7 +170,7 @@ export function GoogleReviewsSlider() {
               </div>
             ))}
           </div>
-          <div className="swiper-pagination"></div>
+          <div className="swiper-pagination hidden"></div>
           <div className="swiper-progress">
             <div ref={progressRef} className="swiper-progress-bar"></div>
           </div>
