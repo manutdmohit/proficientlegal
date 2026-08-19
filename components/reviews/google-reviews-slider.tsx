@@ -15,7 +15,7 @@ import { StarRating } from './star-rating';
 
 export function GoogleReviewsSlider() {
   const [reviewsData, setReviewsData] = useState<GoogleReviewsResponse | null>(
-    null
+    null,
   );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
