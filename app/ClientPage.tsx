@@ -45,7 +45,7 @@ export default function Home() {
       anchor.addEventListener('click', (e) => {
         e.preventDefault();
         const href = (e.currentTarget as HTMLAnchorElement).getAttribute(
-          'href'
+          'href',
         );
         if (href) {
           document.querySelector(href)?.scrollIntoView({
@@ -159,7 +159,7 @@ export default function Home() {
         <PracticeAreasSection />
         <FeaturesSection />
         <AboutSection />
-        <TestimonialsSection />
+        {/* <TestimonialsSection /> */}
         {/* New Google Reviews section */}
         <GoogleReviewsSlider />
         <TeamSection />

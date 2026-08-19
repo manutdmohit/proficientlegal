@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import AnimationWrapper from "@/components/animation-wrapper"
-import Link from "next/link"
-import { Building2, Users, MessageSquare } from "lucide-react"
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import AnimationWrapper from '@/components/animation-wrapper';
+import Link from 'next/link';
+import { Building2, Users, MessageSquare } from 'lucide-react';
 
 /**
  * About section component providing information about the law firm.
@@ -37,37 +37,45 @@ export function AboutSection() {
           {/* Text content column with right-to-left animation */}
           <AnimationWrapper animation="slideRight">
             <div>
-              <h2 className="text-3xl font-bold text-[#003b73] mb-4 tracking-slight">About Proficient Legal</h2>
+              <h2 className="text-3xl font-bold text-[#003b73] mb-4 tracking-slight">
+                About Proficient Legal
+              </h2>
               <p className="text-gray-600 mb-4 flex items-start">
                 <Building2 className="h-5 w-5 text-[#0056a8] mr-3 mt-1 flex-shrink-0" />
                 <span>
-                  Proficient Legal is a leading law firm with offices in Sydney, Melbourne, and Brisbane. We specialize
-                  in family law, property law, and immigration law, providing expert legal advice with a client-focused
-                  approach.
+                  Proficient Legal is a leading law firm with offices in Sydney,
+                  Melbourne, and Brisbane. We specialize in family law, property
+                  law, and immigration law, providing expert legal advice with a
+                  client-focused approach.
                 </span>
               </p>
               <p className="text-gray-600 mb-4 flex items-start">
                 <Users className="h-5 w-5 text-[#0056a8] mr-3 mt-1 flex-shrink-0" />
                 <span>
-                  Our team of experienced lawyers are dedicated to achieving the best possible outcomes for our clients.
-                  We understand that legal matters can be complex and emotionally challenging, which is why we provide
-                  personalized support throughout the legal process.
+                  Our team of experienced lawyers are dedicated to achieving the
+                  best possible outcomes for our clients. We understand that
+                  legal matters can be complex and emotionally challenging,
+                  which is why we provide personalized support throughout the
+                  legal process.
                 </span>
               </p>
               <p className="text-gray-600 mb-6 flex items-start">
                 <MessageSquare className="h-5 w-5 text-[#0056a8] mr-3 mt-1 flex-shrink-0" />
                 <span>
-                  With a focus on clear communication and practical solutions, we strive to make the legal process as
-                  smooth and stress-free as possible for our clients.
+                  With a focus on clear communication and practical solutions,
+                  we strive to make the legal process as smooth and stress-free
+                  as possible for our clients.
                 </span>
               </p>
               <Link href="/about">
-                <Button className="bg-[#0056a8] hover:bg-[#003b73] btn-hover-effect">Learn More About Us</Button>
+                <Button className="bg-[#0056a8] hover:bg-[#003b73] btn-hover-effect">
+                  Learn More About Us
+                </Button>
               </Link>
             </div>
           </AnimationWrapper>
         </div>
       </div>
     </section>
-  )
+  );
 }
