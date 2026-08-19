@@ -17,10 +17,10 @@ export function AboutSection() {
   return (
     <section id="about-us" className="py-16">
       <div className="container">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-stretch">
           {/* Image column with left-to-right animation */}
           <AnimationWrapper animation="slideLeft">
-            <div className="relative h-[400px] rounded-lg overflow-hidden shadow-xl">
+            <div className="relative h-[400px] md:h-[450px] lg:h-[600px] xl:h-[700px] rounded-lg overflow-hidden shadow-xl">
               <Image
                 src="/legal-team-office.png"
                 alt="Proficient Legal Team in Modern Office"
