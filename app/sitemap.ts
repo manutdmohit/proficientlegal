@@ -1,9 +1,13 @@
 import { MetadataRoute } from 'next';
+import connectDB from '@/app/config/database';
+import { Post } from '@/lib/models/Post';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://proficientlegal.com.au';
 
-  return [
+  const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
       lastModified: new Date(),
@@ -56,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/blog`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
-      priority: 0.6,
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/testimonials`,
@@ -77,4 +81,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
   ];
+
+  let blogRoutes: MetadataRoute.Sitemap = [];
+  try {
+    await connectDB();
+    const posts = await Post.find({ published: { $ne: false } })
+      .select('slug updatedAt publishedAt createdAt')
+      .lean();
+
+    blogRoutes = posts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(
+        post.updatedAt || post.publishedAt || post.createdAt || Date.now()
+      ),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    }));
+  } catch (error) {
+    console.error('Error generating blog sitemap entries:', error);
+  }
+
+  return [...staticRoutes, ...blogRoutes];
 }

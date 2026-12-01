@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useSession } from 'next-auth/react';
+import { toast } from 'sonner';
 
 interface Comment {
   _id: string;
@@ -31,6 +32,10 @@ export default function CommentSection({
   const [localComments, setLocalComments] = useState(comments);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    setLocalComments(comments);
+  }, [comments]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session?.user) {
@@ -54,11 +59,17 @@ export default function CommentSection({
 
       if (response.ok) {
         const comment = await response.json();
-        setLocalComments([comment, ...localComments]);
+        if (comment.status === 'approved') {
+          setLocalComments([comment, ...localComments]);
+          toast.success('Comment posted');
+        } else {
+          toast.success('Comment submitted and awaiting moderation');
+        }
         setNewComment('');
         setReplyTo(null);
       } else {
-        console.error('Error posting comment');
+        const err = await response.json().catch(() => ({}));
+        toast.error(err.error || 'Error posting comment');
       }
     } catch (error) {
       console.error('Error posting comment:', error);
@@ -74,7 +85,9 @@ export default function CommentSection({
       <div key={comment._id} className={`${level > 0 ? 'ml-8 mt-4' : 'mt-6'}`}>
         <div className="bg-gray-50 rounded-lg p-4">
           <div className="flex items-center text-sm text-gray-500 mb-2">
-            <span className="font-medium">{comment.author.name}</span>
+            <span className="font-medium">
+              {comment.author?.name || 'Anonymous'}
+            </span>
             <span className="mx-2">•</span>
             <time dateTime={comment.createdAt}>
               {format(new Date(comment.createdAt), 'MMM d, yyyy')}

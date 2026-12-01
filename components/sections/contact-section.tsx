@@ -154,6 +154,13 @@ export function ContactSection() {
                       <Scale className="h-4 w-4 mr-2" />
                       Commercial Law
                     </Link>
+                    <Link
+                      href="/blog"
+                      className="flex items-center text-white/80 hover:text-white transition-colors"
+                    >
+                      <FileText className="h-4 w-4 mr-2" />
+                      Blog
+                    </Link>
                     {/* Facebook Page Link */}
                     <Link
                       href="https://www.facebook.com/ProficientLegal/"

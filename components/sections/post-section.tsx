@@ -8,6 +8,7 @@ interface Comment {
   name: string;
   email: string;
   comment: string;
+  status?: 'pending' | 'approved' | 'rejected';
   createdAt: string;
 }
 
@@ -18,6 +19,7 @@ interface Post {
   content: string;
   createdAt: string;
   comments: Comment[];
+  featuredImage?: string;
   imageUrl?: string;
   postImage?: string;
   result?: string;
@@ -29,7 +31,7 @@ export default function PostSection() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/post')
+    fetch('/api/blog/posts?published=true&limit=3')
       .then(async (res) => {
         const data = await res.json();
 
@@ -116,7 +118,7 @@ export default function PostSection() {
       <h2 className="text-3xl font-bold text-[#003b73] mb-8 text-center">
         Latest Blog Posts
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {posts.map((post) => {
           // Extract plain text from HTML content for excerpt
           const stripHtml = (html: string) => {
@@ -148,7 +150,12 @@ export default function PostSection() {
             >
               <div className="w-full h-[300px] relative rounded-lg mb-4 overflow-hidden">
                 <Image
-                  src={post.postImage || '/images/teams/darren-ho.jpg'}
+                  src={
+                    post.featuredImage ||
+                    post.postImage ||
+                    post.imageUrl ||
+                    '/images/teams/darren-ho.jpg'
+                  }
                   alt={post.title}
                   fill
                   className="object-cover object-[center_20%]"
@@ -180,12 +187,12 @@ export default function PostSection() {
                         d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                       />
                     </svg>
-                    {post.comments.length}
+                    {(post.comments || []).filter((c) => c.status === 'approved').length}
                   </span>
                 </div>
 
                 <Link
-                  href={`/posts/${post.slug}`}
+                  href={`/blog/${post.slug}`}
                   className="inline-block bg-[#0056a8] text-white px-5 py-2 rounded hover:bg-[#003b73] transition mt-auto text-center"
                 >
                   Read More
@@ -194,6 +201,16 @@ export default function PostSection() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-10 text-center">
+        <Link
+          href="/blog"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#0056a8] bg-white px-6 py-3 text-sm font-semibold text-[#0056a8] hover:bg-[#0056a8] hover:text-white transition-colors shadow-sm"
+        >
+          View All Blogs
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
   );

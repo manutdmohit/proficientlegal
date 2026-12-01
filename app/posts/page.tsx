@@ -1,5 +1,5 @@
-const PostSection = () => {
-  return <div>PostSection</div>;
-};
+import { permanentRedirect } from 'next/navigation';
 
-export default PostSection;
+export default function PostsRedirectPage() {
+  permanentRedirect('/blog');
+}

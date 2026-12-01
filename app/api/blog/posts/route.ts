@@ -1,42 +1,94 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import mongoose from 'mongoose';
 import { authOptions } from '@/lib/auth';
 import { Post } from '@/lib/models/Post';
 import connectDB from '@/app/config/database';
 import { slugify } from '@/lib/utils/slugify';
-import mongoose from 'mongoose';
+import {
+  calculateReadingTime,
+  createPostSchema,
+} from '@/lib/validations/blog';
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function generateUniqueSlug(baseSlug: string): Promise<string> {
+  const normalizedBase = baseSlug || `post-${Date.now()}`;
+  let slug = normalizedBase;
+  let counter = 1;
+
+  while (await Post.exists({ slug })) {
+    slug = `${normalizedBase}-${counter}`;
+    counter++;
+  }
+
+  return slug;
+}
 
 export async function GET(req: Request) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
+    const isAdmin = session?.user?.role === 'admin';
+
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '10');
-    const tag = searchParams.get('tag');
-    const search = searchParams.get('search');
-    const published = searchParams.get('published') === 'true';
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(
+      50,
+      Math.max(1, parseInt(searchParams.get('limit') || '10', 10) || 10)
+    );
+    const tag = searchParams.get('tag')?.trim();
+    const category = searchParams.get('category')?.trim();
+    const search = searchParams.get('search')?.trim();
+    const publishedParam = searchParams.get('published');
 
-    const query: any = {};
-    if (tag) query.tags = tag;
-    if (search) {
-      query.$text = { $search: search };
+    const query: Record<string, unknown> = {};
+
+    if (isAdmin) {
+      if (publishedParam === 'true') {
+        query.published = { $ne: false };
+      } else if (publishedParam === 'false') {
+        query.published = false;
+      }
+    } else {
+      query.published = { $ne: false };
     }
-    if (published !== null) query.published = published;
 
-    const posts = await Post.find(query)
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .populate('author', 'name')
-      .lean();
+    if (tag) {
+      query.tags = tag;
+    }
 
-    const total = await Post.countDocuments(query);
+    if (category && category !== 'all') {
+      query.category = category;
+    }
+
+    if (search) {
+      const safePattern = new RegExp(escapeRegex(search), 'i');
+      query.$or = [
+        { title: safePattern },
+        { excerpt: safePattern },
+        { tags: safePattern },
+        { category: safePattern },
+      ];
+    }
+
+    const [posts, total] = await Promise.all([
+      Post.find(query)
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate('author', 'name')
+        .lean(),
+      Post.countDocuments(query),
+    ]);
 
     return NextResponse.json({
       posts,
       pagination: {
         total,
-        pages: Math.ceil(total / limit),
+        pages: Math.max(1, Math.ceil(total / limit)),
         current: page,
       },
     });
@@ -49,24 +101,6 @@ export async function GET(req: Request) {
   }
 }
 
-async function generateUniqueSlug(baseSlug: string): Promise<string> {
-  let slug = baseSlug;
-  let counter = 1;
-  let isUnique = false;
-
-  while (!isUnique) {
-    const existingPost = await Post.findOne({ slug });
-    if (!existingPost) {
-      isUnique = true;
-    } else {
-      slug = `${baseSlug}-${counter}`;
-      counter++;
-    }
-  }
-
-  return slug;
-}
-
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -75,22 +109,36 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { title, content, excerpt, featuredImage, tags, published, seo } =
-      body;
+    const parsed = createPostSchema.safeParse(body);
 
-    if (!title || !content || !excerpt) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        {
+          error: 'Validation failed',
+          details: parsed.error.flatten().fieldErrors,
+        },
         { status: 400 }
       );
     }
 
+    const {
+      title,
+      slug: requestedSlug,
+      content,
+      excerpt,
+      featuredImage,
+      result,
+      category,
+      tags,
+      published,
+      seo,
+    } = parsed.data;
+
     await connectDB();
 
-    // Generate base slug from title
-    const baseSlug = slugify(title);
-    // Generate unique slug
+    const baseSlug = slugify(requestedSlug || title);
     const slug = await generateUniqueSlug(baseSlug);
+    const readingTime = calculateReadingTime(content);
 
     const post = await Post.create({
       title,
@@ -98,9 +146,13 @@ export async function POST(req: Request) {
       content,
       excerpt,
       featuredImage,
+      result: result || undefined,
+      category,
       tags,
       published,
-      seo,
+      publishedAt: published ? new Date() : undefined,
+      readingTime,
+      seo: seo || { title: '', description: '', keywords: [] },
       author: new mongoose.Types.ObjectId(session.user.id),
     });
 
