@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
       name,
       email,
       comment,
+      status: 'pending',
       createdAt: new Date(),
     };
 

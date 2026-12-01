@@ -14,6 +14,7 @@ interface Comment {
   name: string;
   email: string;
   comment: string;
+  status?: 'pending' | 'approved' | 'rejected';
   createdAt: string;
 }
 
@@ -124,6 +125,7 @@ export default function PostPageClient({
             <AddComment postId={post._id} />
             <div className="space-y-4">
               {(post.comments ?? [])
+                .filter((comment) => comment.status === 'approved')
                 .sort(
                   (a, b) =>
                     new Date(b.createdAt).getTime() -

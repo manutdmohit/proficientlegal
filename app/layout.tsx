@@ -36,7 +36,6 @@ export default function RootLayout({
         >
           {JSON.stringify(homePageStructuredData)}
         </Script>
-        <link rel="canonical" href="https://proficientlegal.com.au" />
         <meta name="geo.region" content="AU" />
         <meta name="geo.placename" content="Sydney" />
         <meta name="geo.position" content="-33.8688;151.2093" />

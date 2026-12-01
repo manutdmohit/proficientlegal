@@ -1,4 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import '@/app/models/User';
+import '@/lib/models/Post';
 
 export interface IComment extends Document {
   post: mongoose.Types.ObjectId;
@@ -14,7 +16,7 @@ const CommentSchema = new Schema<IComment>(
   {
     post: {
       type: Schema.Types.ObjectId,
-      ref: 'Post',
+      ref: 'BlogPost',
       required: [true, 'Post reference is required'],
     },
     author: {
@@ -48,4 +50,5 @@ CommentSchema.index({ author: 1 });
 CommentSchema.index({ status: 1 });
 
 export const Comment =
-  mongoose.models.Comment || mongoose.model<IComment>('Comment', CommentSchema);
+  mongoose.models.BlogComment ||
+  mongoose.model<IComment>('BlogComment', CommentSchema, 'comments');

@@ -24,6 +24,7 @@ import {
   Settings,
   ChevronLeft,
   LogOut,
+  FileText,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -32,6 +33,11 @@ const sidebarNavItems = [
     title: 'Dashboard',
     href: '/admin',
     icon: LayoutDashboard,
+  },
+  {
+    title: 'Blog',
+    href: '/admin/blog',
+    icon: FileText,
   },
   {
     title: 'Contacts',
