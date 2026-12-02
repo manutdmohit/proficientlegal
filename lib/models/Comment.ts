@@ -4,7 +4,9 @@ import '@/lib/models/Post';
 
 export interface IComment extends Document {
   post: mongoose.Types.ObjectId;
-  author: mongoose.Types.ObjectId;
+  author?: mongoose.Types.ObjectId;
+  guestName?: string;
+  guestEmail?: string;
   content: string;
   parent?: mongoose.Types.ObjectId;
   status: 'pending' | 'approved' | 'rejected';
@@ -22,7 +24,14 @@ const CommentSchema = new Schema<IComment>(
     author: {
       type: Schema.Types.ObjectId,
       ref: 'User',
-      required: [true, 'Author is required'],
+    },
+    guestName: {
+      type: String,
+      trim: true,
+    },
+    guestEmail: {
+      type: String,
+      trim: true,
     },
     content: {
       type: String,

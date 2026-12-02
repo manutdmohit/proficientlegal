@@ -169,10 +169,18 @@ async function getPost(slug: string) {
         }))
     : [];
 
-  const mergedComments = [
-    ...(JSON.parse(JSON.stringify(comments)) as CommentData[]),
-    ...legacyComments,
-  ].sort(
+  const normalizedDbComments: CommentData[] = (
+    JSON.parse(JSON.stringify(comments)) as Array<
+      CommentData & { guestName?: string }
+    >
+  ).map((c) => ({
+    ...c,
+    author: {
+      name: c.author?.name || c.guestName || 'Guest',
+    },
+  }));
+
+  const mergedComments = [...normalizedDbComments, ...legacyComments].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
