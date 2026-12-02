@@ -45,6 +45,14 @@ export async function GET(req: Request) {
       .populate('post', 'title slug')
       .lean();
 
+    const normalizedComments = comments.map((c: any) => ({
+      ...c,
+      author: c.author || {
+        name: c.guestName || 'Guest',
+        email: c.guestEmail || '',
+      },
+    }));
+
     let legacyComments: Array<Record<string, unknown>> = [];
     const postQuery: Record<string, unknown> = {
       'comments.0': { $exists: true },
@@ -81,7 +89,7 @@ export async function GET(req: Request) {
         )
     );
 
-    const allComments = [...comments, ...legacyComments].sort(
+    const allComments = [...normalizedComments, ...legacyComments].sort(
       (a: any, b: any) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
@@ -117,11 +125,6 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
     const body = await req.json();
     const parsed = createCommentSchema.safeParse(body);
 
@@ -135,7 +138,14 @@ export async function POST(req: Request) {
       );
     }
 
-    const { postId, content, parentId } = parsed.data;
+    const { postId, content, parentId, name, email } = parsed.data;
+
+    if (!name || !email) {
+      return NextResponse.json(
+        { error: 'Name and email are required to post a comment' },
+        { status: 400 }
+      );
+    }
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
       return NextResponse.json({ error: 'Invalid post ID' }, { status: 400 });
@@ -169,21 +179,53 @@ export async function POST(req: Request) {
           { status: 404 }
         );
       }
+
+      const reply = await Comment.create({
+        post: new mongoose.Types.ObjectId(postId),
+        guestName: name,
+        guestEmail: email,
+        content,
+        parent: new mongoose.Types.ObjectId(parentId),
+        status: 'pending',
+      });
+
+      return NextResponse.json(
+        {
+          _id: String(reply._id),
+          content: reply.content,
+          status: reply.status,
+          createdAt: reply.createdAt,
+          author: { name },
+        },
+        { status: 201 }
+      );
     }
 
-    const comment = await Comment.create({
-      post: new mongoose.Types.ObjectId(postId),
-      author: new mongoose.Types.ObjectId(session.user.id),
-      content,
-      parent: parentId ? new mongoose.Types.ObjectId(parentId) : undefined,
-      status: session.user.role === 'admin' ? 'approved' : 'pending',
-    });
+    const embeddedComment = {
+      _id: new mongoose.Types.ObjectId(),
+      name,
+      email,
+      comment: content,
+      status: 'pending' as const,
+      createdAt: new Date(),
+    };
 
-    const populated = await Comment.findById(comment._id)
-      .populate('author', 'name')
-      .lean();
+    await Post.updateOne(
+      { _id: new mongoose.Types.ObjectId(postId) },
+      { $push: { comments: embeddedComment } },
+      { strict: false }
+    );
 
-    return NextResponse.json(populated, { status: 201 });
+    return NextResponse.json(
+      {
+        _id: String(embeddedComment._id),
+        content: embeddedComment.comment,
+        status: embeddedComment.status,
+        createdAt: embeddedComment.createdAt,
+        author: { name: embeddedComment.name },
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error('Error creating comment:', error);
     return NextResponse.json(

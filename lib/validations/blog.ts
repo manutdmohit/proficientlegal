@@ -51,6 +51,18 @@ export const createCommentSchema = z.object({
     .trim()
     .min(2, 'Comment must be at least 2 characters')
     .max(2000, 'Comment cannot exceed 2000 characters'),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(100, 'Name is too long')
+    .optional(),
+  email: z
+    .string()
+    .trim()
+    .email('Please enter a valid email address')
+    .max(150, 'Email is too long')
+    .optional(),
   parentId: z.string().trim().optional().nullable(),
 });
 
