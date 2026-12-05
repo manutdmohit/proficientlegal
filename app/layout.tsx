@@ -25,6 +25,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${playfair.variable} ${montserrat.variable} ${gtWalsheim.variable}`}
     >

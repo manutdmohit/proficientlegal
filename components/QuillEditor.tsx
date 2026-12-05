@@ -50,6 +50,7 @@ export default function QuillEditor({ value, onChange }: EditorProps) {
   };
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         bulletList: {
