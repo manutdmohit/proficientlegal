@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { mkdir, writeFile } from 'fs/promises';
 import { join } from 'path';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -14,6 +14,72 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
 };
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+interface CloudinaryCredentials {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+}
+
+function parseCloudinaryUrl(rawUrl: string): CloudinaryCredentials {
+  const parsed = new URL(rawUrl.trim());
+  if (
+    parsed.protocol !== 'cloudinary:' ||
+    !parsed.hostname ||
+    !parsed.username ||
+    !parsed.password
+  ) {
+    throw new Error('Invalid CLOUDINARY_URL format');
+  }
+  return {
+    cloudName: parsed.hostname,
+    apiKey: decodeURIComponent(parsed.username),
+    apiSecret: decodeURIComponent(parsed.password),
+  };
+}
+
+async function uploadToCloudinary(
+  file: File,
+  buffer: Buffer,
+  creds: CloudinaryCredentials
+): Promise<string> {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = 'proficientlegal/blog';
+  const paramsToSign = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
+  const signature = createHash('sha1').update(paramsToSign).digest('hex');
+
+  const formData = new FormData();
+  formData.append(
+    'file',
+    new Blob([new Uint8Array(buffer)], { type: file.type }),
+    file.name
+  );
+  formData.append('api_key', creds.apiKey);
+  formData.append('timestamp', String(timestamp));
+  formData.append('folder', folder);
+  formData.append('signature', signature);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${creds.cloudName}/image/upload`,
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
+
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(
+      errBody?.error?.message || `Cloudinary upload failed (${res.status})`
+    );
+  }
+
+  const data = await res.json();
+  if (!data?.secure_url) {
+    throw new Error('Cloudinary did not return a secure_url');
+  }
+  return data.secure_url as string;
+}
 
 export async function POST(req: Request) {
   try {
@@ -46,6 +112,13 @@ export async function POST(req: Request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+
+    if (process.env.CLOUDINARY_URL) {
+      const creds = parseCloudinaryUrl(process.env.CLOUDINARY_URL);
+      const url = await uploadToCloudinary(file, buffer, creds);
+      return NextResponse.json({ url });
+    }
+
     const uniqueId = randomBytes(16).toString('hex');
     const filename = `${uniqueId}.${extension}`;
 
@@ -61,7 +134,10 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error uploading file:', error);
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      {
+        error:
+          error instanceof Error ? error.message : 'Internal Server Error',
+      },
       { status: 500 }
     );
   }
