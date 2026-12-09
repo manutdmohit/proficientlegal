@@ -74,8 +74,13 @@ export default function BlogPostEditor() {
   const [slugEditedManually, setSlugEditedManually] = useState(false);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadingResult, setUploadingResult] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<{
+    featuredImage: File | null;
+    result: File | null;
+  }>({
+    featuredImage: null,
+    result: null,
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const fetchPost = useCallback(async () => {
@@ -130,50 +135,99 @@ export default function BlogPostEditor() {
     }
   }, [isNew, fetchPost]);
 
-  const handleImageUpload = async (
-    file: File,
-    field: 'featuredImage' | 'result' = 'featuredImage'
-  ) => {
-    const setBusy = field === 'result' ? setUploadingResult : setUploading;
-    try {
-      setBusy(true);
-      const formData = new FormData();
-      formData.append('file', file);
+  const uploadImageFile = async (file: File): Promise<string> => {
+    const sigRes = await fetch('/api/upload', {
+      method: 'GET',
+      credentials: 'include',
+    });
 
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      });
+    if (sigRes.ok) {
+      const sigData = await sigRes.json();
+      if (sigData.mode === 'cloudinary') {
+        const cloudForm = new FormData();
+        cloudForm.append('file', file);
+        cloudForm.append('api_key', sigData.apiKey);
+        cloudForm.append('timestamp', String(sigData.timestamp));
+        cloudForm.append('folder', sigData.folder);
+        cloudForm.append('signature', sigData.signature);
 
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || 'Upload failed');
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        try {
+          const cloudRes = await fetch(
+            `https://api.cloudinary.com/v1_1/${sigData.cloudName}/image/upload`,
+            {
+              method: 'POST',
+              body: cloudForm,
+              signal: controller.signal,
+            }
+          );
+          const cloudJson = await cloudRes.json().catch(() => ({}));
+          if (!cloudRes.ok || !cloudJson?.secure_url) {
+            throw new Error(
+              cloudJson?.error?.message || 'Cloudinary upload failed'
+            );
+          }
+          return cloudJson.secure_url as string;
+        } finally {
+          clearTimeout(timeoutId);
+        }
       }
-
-      const data = await response.json();
-      setPost((prev) => ({ ...prev, [field]: data.url }));
-      toast.success(
-        field === 'result' ? 'Result image uploaded' : 'Image uploaded'
-      );
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to upload image'
-      );
-    } finally {
-      setBusy(false);
     }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error || 'Upload failed');
+    }
+
+    const data = await response.json();
+    return data.url as string;
   };
 
-  const handleFileChange = async (
+  const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     field: 'featuredImage' | 'result' = 'featuredImage'
   ) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    await handleImageUpload(file, field);
     e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image size must not exceed 5 MB');
+      return;
+    }
+
+    const previousUrl = post[field];
+    if (previousUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(previousUrl);
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setPendingFiles((prev) => ({ ...prev, [field]: file }));
+    setPost((prev) => ({ ...prev, [field]: previewUrl }));
+  };
+
+  const handleRemoveImage = (field: 'featuredImage' | 'result') => {
+    const currentUrl = post[field];
+    if (currentUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(currentUrl);
+    }
+    setPendingFiles((prev) => ({ ...prev, [field]: null }));
+    setPost((prev) => ({ ...prev, [field]: '' }));
   };
 
   const validateForm = () => {
@@ -207,6 +261,22 @@ export default function BlogPostEditor() {
     setSaving(true);
 
     try {
+      let featuredImageUrl = post.featuredImage;
+      let resultImageUrl = post.result;
+
+      if (pendingFiles.featuredImage) {
+        featuredImageUrl = await uploadImageFile(pendingFiles.featuredImage);
+      }
+      if (pendingFiles.result) {
+        resultImageUrl = await uploadImageFile(pendingFiles.result);
+      }
+
+      const payload: PostFormState = {
+        ...post,
+        featuredImage: featuredImageUrl,
+        result: resultImageUrl,
+      };
+
       const response = await fetch(
         `/api/blog/posts${isNew ? '' : `/${id}`}`,
         {
@@ -215,11 +285,17 @@ export default function BlogPostEditor() {
             'Content-Type': 'application/json',
           },
           credentials: 'include',
-          body: JSON.stringify(post),
+          body: JSON.stringify(payload),
         }
       );
 
       if (response.ok) {
+        if (post.featuredImage.startsWith('blob:')) {
+          URL.revokeObjectURL(post.featuredImage);
+        }
+        if (post.result.startsWith('blob:')) {
+          URL.revokeObjectURL(post.result);
+        }
         toast.success(
           post.published ? 'Post published successfully' : 'Draft saved'
         );
@@ -230,7 +306,13 @@ export default function BlogPostEditor() {
       }
     } catch (error) {
       console.error('Error saving post:', error);
-      toast.error('Error saving post');
+      toast.error(
+        error instanceof Error && error.name === 'AbortError'
+          ? 'Image upload timed out after 30s. Please try a smaller image.'
+          : error instanceof Error
+          ? error.message
+          : 'Error saving post'
+      );
     } finally {
       setSaving(false);
     }
@@ -368,9 +450,7 @@ export default function BlogPostEditor() {
                     />
                     <button
                       type="button"
-                      onClick={() =>
-                        setPost((prev) => ({ ...prev, featuredImage: '' }))
-                      }
+                      onClick={() => handleRemoveImage('featuredImage')}
                       aria-label="Remove featured image"
                       className="absolute top-2 right-2 z-10 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 shadow"
                     >
@@ -386,9 +466,7 @@ export default function BlogPostEditor() {
                   >
                     <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
                     <p className="text-sm text-gray-500">
-                      {uploading
-                        ? 'Uploading image...'
-                        : 'Click to upload featured image (JPG, PNG, WebP, max 5MB)'}
+                      Click to select featured image (JPG, PNG, WebP, max 5MB)
                     </p>
                   </div>
                 )}
@@ -420,9 +498,7 @@ export default function BlogPostEditor() {
                     />
                     <button
                       type="button"
-                      onClick={() =>
-                        setPost((prev) => ({ ...prev, result: '' }))
-                      }
+                      onClick={() => handleRemoveImage('result')}
                       aria-label="Remove result image"
                       className="absolute top-2 right-2 z-10 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 shadow"
                     >
@@ -436,9 +512,8 @@ export default function BlogPostEditor() {
                   >
                     <Upload className="h-7 w-7 mx-auto mb-2 text-gray-400" />
                     <p className="text-sm text-gray-500">
-                      {uploadingResult
-                        ? 'Uploading result image...'
-                        : 'Click to upload optional case result image (JPG, PNG, WebP, max 5MB)'}
+                      Click to select optional case result image (JPG, PNG,
+                      WebP, max 5MB)
                     </p>
                   </div>
                 )}
@@ -601,10 +676,7 @@ export default function BlogPostEditor() {
               Cancel
             </Button>
           </Link>
-          <Button
-            type="submit"
-            disabled={saving || uploading || uploadingResult}
-          >
+          <Button type="submit" disabled={saving}>
             <Save className="h-4 w-4 mr-2" />
             {saving
               ? 'Saving...'

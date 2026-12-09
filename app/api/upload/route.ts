@@ -64,6 +64,7 @@ async function uploadToCloudinary(
     {
       method: 'POST',
       body: formData,
+      signal: AbortSignal.timeout(30000),
     }
   );
 
@@ -79,6 +80,43 @@ async function uploadToCloudinary(
     throw new Error('Cloudinary did not return a secure_url');
   }
   return data.secure_url as string;
+}
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user || session.user.role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (!process.env.CLOUDINARY_URL) {
+      return NextResponse.json({ mode: 'local' });
+    }
+
+    const creds = parseCloudinaryUrl(process.env.CLOUDINARY_URL);
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = 'proficientlegal/blog';
+    const paramsToSign = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
+    const signature = createHash('sha1').update(paramsToSign).digest('hex');
+
+    return NextResponse.json({
+      mode: 'cloudinary',
+      cloudName: creds.cloudName,
+      apiKey: creds.apiKey,
+      timestamp,
+      folder,
+      signature,
+    });
+  } catch (error) {
+    console.error('Error generating upload signature:', error);
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error ? error.message : 'Internal Server Error',
+      },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: Request) {
