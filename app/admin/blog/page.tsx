@@ -23,6 +23,16 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Plus,
   Pencil,
   Trash2,
@@ -89,6 +99,8 @@ export default function AdminBlogPage() {
     current: 1,
   });
   const [pendingCommentsCount, setPendingCommentsCount] = useState(0);
+  const [postToDelete, setPostToDelete] = useState<BlogPostItem | null>(null);
+  const [deletingPost, setDeletingPost] = useState(false);
   const router = useRouter();
 
   const fetchPosts = useCallback(async () => {
@@ -195,26 +207,29 @@ export default function AdminBlogPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this post?')) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (!postToDelete) return;
 
     try {
-      const response = await fetch(`/api/blog/posts/${id}`, {
+      setDeletingPost(true);
+      const response = await fetch(`/api/blog/posts/${postToDelete._id}`, {
         method: 'DELETE',
         credentials: 'include',
       });
 
       if (response.ok) {
-        setPosts((prev) => prev.filter((post) => post._id !== id));
-        toast.success('Post deleted');
+        setPosts((prev) => prev.filter((post) => post._id !== postToDelete._id));
+        setPostToDelete(null);
+        fetchPosts();
+        toast.success('Blog deleted');
       } else {
-        toast.error('Failed to delete post');
+        toast.error('Failed to delete blog');
       }
     } catch (error) {
       console.error('Error deleting post:', error);
-      toast.error('Failed to delete post');
+      toast.error('Failed to delete blog');
+    } finally {
+      setDeletingPost(false);
     }
   };
 
@@ -416,7 +431,7 @@ export default function AdminBlogPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDelete(post._id)}
+                          onClick={() => setPostToDelete(post)}
                           className="text-red-600 hover:text-red-700"
                           title="Delete post"
                         >
@@ -678,6 +693,49 @@ export default function AdminBlogPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      <AlertDialog
+        open={Boolean(postToDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deletingPost) {
+            setPostToDelete(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Are you sure you want to delete this blog?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone.{' '}
+              {postToDelete?.title ? (
+                <>
+                  &ldquo;<span className="font-medium text-foreground">{postToDelete.title}</span>&rdquo;{' '}
+                </>
+              ) : (
+                'This blog post '
+              )}
+              and its comments will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingPost}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleConfirmDelete();
+              }}
+              disabled={deletingPost}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
+              {deletingPost ? 'Deleting...' : 'Delete Blog'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
