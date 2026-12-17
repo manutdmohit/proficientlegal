@@ -26,9 +26,10 @@ import FloatingCTAButton from '@/components/floating-cta-button';
 import { CTASection } from '@/components/sections/cta-section';
 import { ContactSection } from '@/components/sections/contact-section';
 import FaqAccordion from '@/components/faq-accordion';
-import { CONTACT_INFO } from '@/lib/constants';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 export default function PropertyLawClientPage() {
+  const { contactDetails } = useContactDetails();
   // Smooth scrolling (safe + cleaned up)
   useEffect(() => {
     const anchors = document.querySelectorAll('a[href^="#"]');
@@ -134,7 +135,7 @@ export default function PropertyLawClientPage() {
                 </p>
                 <div className="flex items-center text-[#0056a8]">
                   <Phone className="mr-2 h-5 w-5" />
-                  <span className="font-medium">{CONTACT_INFO.phone}</span>
+                  <span className="font-medium">{contactDetails.phone}</span>
                 </div>
               </div>
             </AnimationWrapper>

@@ -24,8 +24,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sheet } from '@/components/ui/sheet';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 export function MobileNav() {
+  const { contactDetails } = useContactDetails();
   const [isOpen, setIsOpen] = useState(false);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const router = useRouter();
@@ -48,11 +50,11 @@ export function MobileNav() {
   const handleContactClick = useCallback((type: 'phone' | 'email') => {
     setIsOpen(false);
     if (type === 'phone') {
-      window.location.href = 'tel:1300011581';
+      window.location.href = `tel:${contactDetails.phone}`;
     } else {
       window.location.href = 'mailto:info@proficientlegal.com.au';
     }
-  }, []);
+  }, [contactDetails.phone]);
 
   return (
     <div className="md:hidden">
@@ -343,7 +345,7 @@ export function MobileNav() {
               <div className="space-y-2 text-white/80 text-sm">
                 <div className="flex items-center">
                   <Phone className="h-4 w-4 mr-2" />
-                  <span>1300 011 581</span>
+                  <span>{contactDetails.phone}</span>
                 </div>
                 <div className="flex items-center">
                   <Mail className="h-4 w-4 mr-2" />

@@ -8,6 +8,7 @@ import { MobileNav } from '@/components/layout/mobile-nav';
 import { motion } from 'framer-motion';
 import { PhoneCall, Mail, MapPin, Clock } from 'lucide-react';
 import { FloatingContactPanel } from '@/components/floating-contact-panel';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 /**
  * Header component containing the top information bar and main navigation.
@@ -20,6 +21,8 @@ import { FloatingContactPanel } from '@/components/floating-contact-panel';
 export function Header({
   headerRef,
 }: { headerRef?: React.RefObject<HTMLDivElement> } = {}) {
+  const { contactDetails } = useContactDetails();
+
   return (
     <div ref={headerRef} className="fixed top-0 left-0 right-0 z-[100]">
       {/* Top info bar - Contains contact information and business hours */}
@@ -40,7 +43,9 @@ export function Header({
                 className="flex items-center"
               >
                 <PhoneCall className="h-4 w-4 mr-2" aria-hidden="true" />
-                <a href="tel:1300123456">1300 011 581</a>
+                <a href={`tel:${contactDetails.phone}`}>
+                  {contactDetails.phone}
+                </a>
               </motion.div>
               <motion.div
                 initial={{ opacity: 0, x: -20 }}

@@ -32,11 +32,13 @@ import AnimationWrapper from '@/components/animation-wrapper';
 import FloatingCTAButton from '@/components/floating-cta-button';
 import { CTASection } from '@/components/sections/cta-section';
 import { ContactSection } from '@/components/sections/contact-section';
+import { useContactDetails } from '@/components/contact-details-provider';
 import FaqAccordion from '@/components/faq-accordion';
 
 const HEADER_HEIGHT = 88;
 
 export default function ImmigrationLawPageClient() {
+  const { contactDetails } = useContactDetails();
   /** Offset anchor scroll for fixed navbar */
   useEffect(() => {
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -144,7 +146,7 @@ export default function ImmigrationLawPageClient() {
                 </p>
                 <div className="flex items-center text-[#0056a8] font-medium">
                   <Phone className="h-5 w-5 mr-2" />
-                  1300 011 581
+                  {contactDetails.phone}
                 </div>
               </div>
             </AnimationWrapper>

@@ -7,6 +7,7 @@ import { AnimatePresence } from 'framer-motion';
 import { GlobalLoadingIndicator } from '@/components/global-loading-indicator';
 import FontPreload from './font-preload';
 import { SessionProvider } from 'next-auth/react';
+import { ContactDetailsProvider } from '@/components/contact-details-provider';
 
 export default function ClientLayout({
   children,
@@ -15,20 +16,22 @@ export default function ClientLayout({
 }>) {
   return (
     <SessionProvider>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="light"
-        enableSystem
-        disableTransitionOnChange
-      >
-        {/* Font preloading component */}
-        <FontPreload />
+      <ContactDetailsProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {/* Font preloading component */}
+          <FontPreload />
 
-        {/* Global loading indicator for client-side transitions */}
-        <GlobalLoadingIndicator />
+          {/* Global loading indicator for client-side transitions */}
+          <GlobalLoadingIndicator />
 
-        <AnimatePresence mode="wait">{children}</AnimatePresence>
-      </ThemeProvider>
+          <AnimatePresence mode="wait">{children}</AnimatePresence>
+        </ThemeProvider>
+      </ContactDetailsProvider>
     </SessionProvider>
   );
 }

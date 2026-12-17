@@ -19,8 +19,10 @@ import { Header } from '@/components/layout/header';
 import { ContactSection } from '@/components/sections/contact-section';
 import { motion } from 'framer-motion';
 import { LOCATIONS_CONFIG } from '@/lib/config/locations';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 export default function ContactPage() {
+  const { contactDetails } = useContactDetails();
   const { register, handleSubmit, errors, isSubmitting } =
     useContactForm('contact');
   const [activeTab, setActiveTab] = useState('contact');
@@ -71,10 +73,10 @@ export default function ContactPage() {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="flex flex-wrap justify-center gap-4"
             >
-              <a href="tel:1300011581">
+              <a href={`tel:${contactDetails.phone}`}>
                 <Button className="bg-white text-[#003b73] hover:bg-white/90">
                   <Phone className="h-5 w-5 mr-2" />
-                  Call {LOCATIONS_CONFIG.contactInfo.phone}
+                  Call {contactDetails.phone}
                 </Button>
               </a>
 
@@ -103,7 +105,7 @@ export default function ContactPage() {
               <div>
                 <h3 className="font-semibold text-lg">Phone</h3>
                 <p className="text-gray-600">
-                  {LOCATIONS_CONFIG.contactInfo.phone}
+                  {contactDetails.phone}
                 </p>
                 <p className="text-sm text-gray-500">
                   {LOCATIONS_CONFIG.defaultBusinessHours}
@@ -162,7 +164,7 @@ export default function ContactPage() {
                         <h3 className="font-semibold">Our Office</h3>
                         <p className="text-white/80">Sydney Office</p>
                         <p className="text-white/80">
-                          {LOCATIONS_CONFIG.locations.sydney.address}
+                          {contactDetails.address}
                         </p>
                       </div>
                     </div>
@@ -187,10 +189,10 @@ export default function ContactPage() {
                         call our emergency line:
                       </p>
                       <a
-                        href={`tel:${LOCATIONS_CONFIG.contactInfo.phone}`}
+                        href={`tel:${contactDetails.phone}`}
                         className="text-white hover:text-white/80 font-semibold mt-2 inline-block"
                       >
-                        {LOCATIONS_CONFIG.contactInfo.phone}
+                        {contactDetails.phone}
                       </a>
                     </div>
                   </div>
@@ -342,10 +344,10 @@ export default function ContactPage() {
                   ></iframe>
                 </div>
                 <p className="text-gray-600">
-                  {LOCATIONS_CONFIG.locations.sydney.address}
+                  {contactDetails.address}
                 </p>
                 <p className="text-gray-600 mt-2">
-                  Phone: {LOCATIONS_CONFIG.locations.sydney.phone}
+                  Phone: {contactDetails.phone}
                 </p>
               </div>
             </div>

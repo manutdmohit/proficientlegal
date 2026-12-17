@@ -14,6 +14,7 @@ import { ContactSection } from '@/components/sections/contact-section';
 import { GoogleReviewsSlider } from '@/components/reviews/google-reviews-slider';
 import FloatingCTAButton from '@/components/floating-cta-button';
 import PostSection from '@/components/sections/post-section';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 /**
  * Home page component serving as the main landing page for the law firm website.
@@ -35,25 +36,26 @@ import PostSection from '@/components/sections/post-section';
  * - Contact information and form
  */
 export default function Home() {
+  const { contactDetails } = useContactDetails();
   /**
    * Effect hook to implement smooth scrolling for anchor links.
    * This improves user experience by animating the scroll to section targets
    * rather than jumping instantly.
    */
   useEffect(() => {
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener('click', (e) => {
-        e.preventDefault();
-        const href = (e.currentTarget as HTMLAnchorElement).getAttribute(
-          'href',
-        );
-        if (href) {
-          document.querySelector(href)?.scrollIntoView({
-            behavior: 'smooth',
-          });
-        }
-      });
-    });
+    const anchors = document.querySelectorAll('a[href^="#"]');
+    const handleAnchorClick = (event: Event) => {
+      event.preventDefault();
+      const href = (event.currentTarget as HTMLAnchorElement).getAttribute(
+        'href'
+      );
+      if (href) {
+        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    anchors.forEach((anchor) =>
+      anchor.addEventListener('click', handleAnchorClick)
+    );
 
     // Add structured data for the law firm
     const structuredData = {
@@ -75,7 +77,7 @@ export default function Home() {
           addressLocality: 'Sydney',
           addressRegion: 'NSW',
           postalCode: '2220',
-          streetAddress: '10 Park Rd, Hurstville',
+          streetAddress: contactDetails.address,
         },
         {
           '@type': 'PostalAddress',
@@ -85,7 +87,7 @@ export default function Home() {
           streetAddress: 'Suite 220 1 Queens Road, Melbourne, VIC 3004',
         },
       ],
-      telephone: '1300 011 581',
+      telephone: contactDetails.phone,
       email: 'info@proficientlegal.com.au',
       openingHoursSpecification: {
         '@type': 'OpeningHoursSpecification',
@@ -139,14 +141,18 @@ export default function Home() {
 
     // Add the structured data to the page
     const script = document.createElement('script');
+    script.id = 'legal-service-schema';
     script.type = 'application/ld+json';
     script.text = JSON.stringify(structuredData);
     document.head.appendChild(script);
 
     return () => {
+      anchors.forEach((anchor) =>
+        anchor.removeEventListener('click', handleAnchorClick)
+      );
       document.head.removeChild(script);
     };
-  }, []);
+  }, [contactDetails]);
 
   return (
     <div className="flex min-h-screen flex-col">

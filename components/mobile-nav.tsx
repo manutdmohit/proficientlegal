@@ -15,6 +15,7 @@ import {
   MessageSquare,
   X,
 } from 'lucide-react';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 export function MobileNav({
   isOpen,
@@ -23,6 +24,7 @@ export function MobileNav({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const { contactDetails } = useContactDetails();
   if (!isOpen) return null;
 
   return (
@@ -108,10 +110,10 @@ export function MobileNav({
           <h3 className="text-lg font-medium text-white/80">Contact</h3>
           <div className="pl-4 space-y-3">
             <a
-              href="tel:1300011581"
+              href={`tel:${contactDetails.phone}`}
               className="block text-white hover:text-white/90"
             >
-              Call Us: 1300 011 581
+              Call Us: {contactDetails.phone}
             </a>
             <a
               href="mailto:info@proficientlegal.com.au"

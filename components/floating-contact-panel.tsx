@@ -5,8 +5,10 @@ import { PhoneCall, Mail, MapPin, Clock, Info, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { CONTACT_INFO } from '@/lib/constants';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 export function FloatingContactPanel() {
+  const { contactDetails } = useContactDetails();
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -33,14 +35,14 @@ export function FloatingContactPanel() {
             </div>
             <div className="p-4 bg-white text-gray-800 flex flex-col space-y-3">
               <a
-                href={`tel:${CONTACT_INFO.phone}`}
+                href={`tel:${contactDetails.phone}`}
                 className="flex items-center text-sm hover:text-[#0056a8] transition-colors"
               >
                 <PhoneCall
                   className="h-4 w-4 mr-2 text-[#0056a8]"
                   aria-hidden="true"
                 />
-                <span>{CONTACT_INFO.phone}</span>
+                <span>{contactDetails.phone}</span>
               </a>
               <a
                 href={`mailto:${CONTACT_INFO.email}`}
@@ -57,7 +59,7 @@ export function FloatingContactPanel() {
                   className="h-4 w-4 mr-2 text-[#0056a8]"
                   aria-hidden="true"
                 />
-                <span>Sydney, NSW 2220</span>
+                <span>{contactDetails.address}</span>
               </div>
               <div className="flex items-center text-sm">
                 <Clock

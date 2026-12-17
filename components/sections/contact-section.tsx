@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import AnimationWrapper from '@/components/animation-wrapper';
 import { useContactForm } from '@/hooks/useContactForm';
-import { CONTACT_INFO } from '@/lib/constants';
+import { useContactDetails } from '@/components/contact-details-provider';
 import Link from 'next/link';
 
 /**
@@ -28,6 +28,7 @@ import Link from 'next/link';
  * Includes animations for enhanced user experience.
  */
 export function ContactSection() {
+  const { contactDetails } = useContactDetails();
   const { register, handleSubmit, errors, isSubmitting } =
     useContactForm('contact');
 
@@ -55,10 +56,10 @@ export function ContactSection() {
                     <div className="flex items-center gap-3">
                       <Phone className="h-5 w-5" />
                       <a
-                        href={`tel:${CONTACT_INFO.phone}`}
+                        href={`tel:${contactDetails.phone}`}
                         className="text-sm hover:text-primary"
                       >
-                        {CONTACT_INFO.phone}
+                        {contactDetails.phone}
                       </a>
                     </div>
                     <p className="text-white/80">Available Mon-Fri: 9am-5pm</p>
@@ -80,7 +81,7 @@ export function ContactSection() {
                   <MapPin className="h-6 w-6 mr-4 mt-0.5" />
                   <div>
                     <h3 className="font-semibold text-lg">Visit Us</h3>
-                    <p className="text-white/80">Sydney, Melbourne</p>
+                    <p className="text-white/80">{contactDetails.address}</p>
                     <p className="text-white/80">
                       See locations for detailed addresses
                     </p>

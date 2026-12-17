@@ -22,7 +22,6 @@ import FloatingCTAButton from '@/components/floating-cta-button';
 import { CTASection } from '@/components/sections/cta-section';
 import { ContactSection } from '@/components/sections/contact-section';
 import FaqAccordion from '@/components/faq-accordion';
-import { CONTACT_INFO } from '@/lib/constants';
 
 export default function CriminalLawClientPage() {
   // Smooth scroll for anchor links

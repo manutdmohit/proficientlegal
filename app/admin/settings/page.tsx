@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Card,
@@ -12,6 +11,7 @@ import {
 import { PasswordUpdateForm } from '@/components/admin/settings/password-update-form';
 import { ProfileSettings } from '@/components/admin/settings/profile-settings';
 import { NotificationSettings } from '@/components/admin/settings/notification-settings';
+import { ContactDetailsSettings } from '@/components/admin/settings/contact-details-settings';
 
 export default function SettingsPage() {
   return (
@@ -27,6 +27,7 @@ export default function SettingsPage() {
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="password">Password</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="contact">Contact Details</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <Card>
@@ -64,6 +65,20 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent>
               <NotificationSettings />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="contact">
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact Details</CardTitle>
+              <CardDescription>
+                Update the office address and phone number shown across the
+                website.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ContactDetailsSettings />
             </CardContent>
           </Card>
         </TabsContent>

@@ -22,6 +22,7 @@ import AnimationWrapper from '@/components/animation-wrapper';
 import FloatingCTAButton from '@/components/floating-cta-button';
 import { CTASection } from '@/components/sections/cta-section';
 import { ContactSection } from '@/components/sections/contact-section';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 /**
  * About Us page component
@@ -30,6 +31,7 @@ import { ContactSection } from '@/components/sections/contact-section';
  * including their values, approach, and team.
  */
 export default function AboutUsClientPage() {
+  const { contactDetails } = useContactDetails();
   const [heroImageError, setHeroImageError] = useState(false);
   const [heroImageLoading, setHeroImageLoading] = useState(true);
   const [teamImageError, setTeamImageError] = useState(false);
@@ -294,10 +296,10 @@ export default function AboutUsClientPage() {
                         aria-hidden="true"
                       />
                       <a
-                        href="tel:1300011581"
+                        href={`tel:${contactDetails.phone}`}
                         className="font-medium text-sm sm:text-base hover:underline"
                       >
-                        1300 011 581
+                        {contactDetails.phone}
                       </a>
                     </div>
                     <div

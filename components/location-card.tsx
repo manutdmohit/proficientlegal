@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { MapPin, PhoneCall, Clock, Navigation, Phone } from 'lucide-react';
 import { Location } from '@/types/location';
 import { LOCATIONS_CONFIG } from '@/lib/config/locations';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 interface LocationCardProps {
   location: Location;
@@ -32,6 +33,8 @@ export const LocationCard: React.FC<LocationCardProps> = ({
   location,
   index,
 }) => {
+  const { contactDetails } = useContactDetails();
+
   return (
     <Card
       className="h-full shadow-lg flex flex-col overflow-hidden"
@@ -56,17 +59,17 @@ export const LocationCard: React.FC<LocationCardProps> = ({
         {/* Address with icon */}
         <div className="flex items-start">
           <MapPin className="h-5 w-5 text-[#0056a8] mr-2 mt-0.5 flex-shrink-0" />
-          <p className="text-gray-600 text-sm">{location.address}</p>
+          <p className="text-gray-600 text-sm">{contactDetails.address}</p>
         </div>
         {/* Phone with icon */}
         <div className="flex items-center gap-3">
           <Phone className="h-5 w-5 text-primary" />
           <a
-            href={`tel:${LOCATIONS_CONFIG.contactInfo.phone}`}
+            href={`tel:${contactDetails.phone}`}
             className="text-sm text-gray-600 hover:text-primary"
             aria-label={`Call our ${location.city}  office`}
           >
-            {LOCATIONS_CONFIG.contactInfo.phone}
+            {contactDetails.phone}
           </a>
         </div>
         {/* Add hours with icon */}

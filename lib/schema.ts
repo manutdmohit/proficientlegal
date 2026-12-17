@@ -132,7 +132,7 @@ export const faqSchema = {
       name: 'How can I book a consultation?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'You can book a consultation by calling our office at 1300 011 581 or by visiting our website to schedule an appointment online.',
+        text: 'You can book a consultation by calling our office or by visiting our website to schedule an appointment online.',
       },
     },
     {

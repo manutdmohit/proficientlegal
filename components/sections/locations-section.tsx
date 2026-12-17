@@ -9,6 +9,7 @@ import Script from 'next/script';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { Suspense, lazy } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 // Dynamically import LocationCard with loading fallback
 const LocationCard = dynamic(
@@ -66,8 +67,17 @@ const ErrorFallback = ({
  * @returns {JSX.Element} Rendered component
  */
 export function LocationsSection() {
+  const { contactDetails } = useContactDetails();
   // Convert locations object to array for mapping
   const locations: Location[] = Object.values(LOCATIONS_CONFIG.locations);
+  const contactSchema = {
+    ...localBusinessSchema,
+    address: {
+      ...localBusinessSchema.address,
+      streetAddress: contactDetails.address,
+    },
+    telephone: contactDetails.phone,
+  };
 
   // Breadcrumb items
   const breadcrumbItems = [
@@ -82,7 +92,7 @@ export function LocationsSection() {
         id="local-business-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(localBusinessSchema),
+          __html: JSON.stringify(contactSchema),
         }}
         strategy="afterInteractive"
       />

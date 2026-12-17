@@ -17,8 +17,10 @@ import {
   Star,
   Contact,
 } from 'lucide-react';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 export function MainNav() {
+  const { contactDetails } = useContactDetails();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const menuRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const timeoutRef = useRef<NodeJS.Timeout>();
@@ -358,10 +360,10 @@ export function MainNav() {
           >
             <div className="grid gap-3 p-4">
               <a
-                href="tel:1300011581"
+                href={`tel:${contactDetails.phone}`}
                 className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-[#0056a8]/50"
                 role="menuitem"
-                aria-label="Call us at 1300 011 581"
+                aria-label={`Call us at ${contactDetails.phone}`}
               >
                 <div className="flex items-center">
                   <Phone
@@ -373,7 +375,7 @@ export function MainNav() {
                   </div>
                 </div>
                 <p className="text-sm leading-snug text-muted-foreground">
-                  1300 011 581 - Available Mon-Fri: 9am-5pm
+                  {contactDetails.phone} - Available Mon-Fri: 9am-5pm
                 </p>
               </a>
 

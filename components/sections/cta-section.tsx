@@ -13,7 +13,7 @@ import {
   Send,
 } from 'lucide-react';
 import { useContactForm } from '@/hooks/useContactForm';
-import { CONTACT_INFO } from '@/lib/constants';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 /**
  * Call-to-Action section component with a contact form.
@@ -23,6 +23,7 @@ import { CONTACT_INFO } from '@/lib/constants';
  * an easy way to make initial contact with the firm.
  */
 export function CTASection() {
+  const { contactDetails } = useContactDetails();
   const { register, handleSubmit, errors, isSubmitting } =
     useContactForm('enquiry');
 
@@ -53,7 +54,7 @@ export function CTASection() {
                     </Button>
                   </Link>
                   <Link
-                    href={`tel:${CONTACT_INFO.phone}`}
+                    href={`tel:${contactDetails.phone}`}
                     className="w-full sm:w-auto"
                   >
                     <Button
@@ -61,7 +62,7 @@ export function CTASection() {
                       className="w-full sm:w-auto border-[#003b73] text-[#003b73] hover:bg-[#003b73] hover:text-white text-base md:text-lg px-6 md:px-8 py-3 md:py-4 btn-hover-effect"
                     >
                       <Phone className="h-4 w-4 md:h-5 md:w-5 mr-2" />
-                      Call {CONTACT_INFO.phone}
+                      Call {contactDetails.phone}
                     </Button>
                   </Link>
                 </div>

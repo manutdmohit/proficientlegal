@@ -24,7 +24,7 @@ const faqItems: FAQItem[] = [
   {
     question: 'How can I book a consultation?',
     answer:
-      'You can book a consultation by calling our office at 1300 011 581 or by visiting our website to schedule an appointment online.',
+      'You can book a consultation by calling our office or by visiting our website to schedule an appointment online.',
   },
   {
     question: 'What are your consultation fees?',

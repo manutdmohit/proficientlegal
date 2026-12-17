@@ -4,8 +4,10 @@ import Image from 'next/image';
 import { ChevronRight } from 'lucide-react';
 import { Header } from '@/components/layout/header';
 import { ContactSection } from '@/components/sections/contact-section';
+import { useContactDetails } from '@/components/contact-details-provider';
 
 const NotFoundPage = () => {
+  const { contactDetails } = useContactDetails();
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 to-white pt-[88px]">
       {/* Use the site's main Header component */}
@@ -97,10 +99,10 @@ const NotFoundPage = () => {
                 <p className="text-xs sm:text-sm text-gray-600">
                   Need immediate assistance? Call our helpline at{' '}
                   <a
-                    href="tel:1300011581"
+                    href={`tel:${contactDetails.phone}`}
                     className="font-semibold text-[#0056a8]"
                   >
-                    1300 011 581
+                    {contactDetails.phone}
                   </a>
                 </p>
               </div>
