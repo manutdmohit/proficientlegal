@@ -12,6 +12,7 @@ import { PasswordUpdateForm } from '@/components/admin/settings/password-update-
 import { ProfileSettings } from '@/components/admin/settings/profile-settings';
 import { NotificationSettings } from '@/components/admin/settings/notification-settings';
 import { ContactDetailsSettings } from '@/components/admin/settings/contact-details-settings';
+import { HeroContentSettings } from '@/components/admin/settings/hero-content-settings';
 
 export default function SettingsPage() {
   return (
@@ -28,6 +29,7 @@ export default function SettingsPage() {
           <TabsTrigger value="password">Password</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="contact">Contact Details</TabsTrigger>
+          <TabsTrigger value="hero">Hero Content</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <Card>
@@ -79,6 +81,19 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent>
               <ContactDetailsSettings />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="hero">
+          <Card>
+            <CardHeader>
+              <CardTitle>Hero Content</CardTitle>
+              <CardDescription>
+                Update the homepage hero headline and subtitle.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <HeroContentSettings />
             </CardContent>
           </Card>
         </TabsContent>

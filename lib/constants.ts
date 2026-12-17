@@ -15,3 +15,10 @@ export const CONTACT_INFO = {
     },
   },
 } as const;
+
+export const HERO_CONTENT = {
+  headline:
+    'Experience, Expertise, Excellence | Family, Immigration and Commercial Lawyers',
+  subtitle:
+    "Australia's leading law firm offering expert legal services in family law, property law, and immigration law. Find the best lawyers in Sydney, Melbourne, and across Australia.",
+} as const;

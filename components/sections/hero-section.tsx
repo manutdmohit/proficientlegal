@@ -6,7 +6,8 @@ import { motion } from 'framer-motion';
 import HeroTextAnimation from '@/components/hero-text-animation';
 import Link from 'next/link';
 import { MessageSquare, Briefcase } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HERO_CONTENT } from '@/lib/constants';
 
 /**
  * Hero section component displayed at the top of the homepage.
@@ -18,9 +19,45 @@ import { useState } from 'react';
 export function HeroSection() {
   const [imageError, setImageError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
+  const [heroContent, setHeroContent] = useState<{
+    headline: string;
+    subtitle: string;
+  }>(HERO_CONTENT);
   const [currentImageSrc, setCurrentImageSrc] = useState(
     '/sydney-opera-house-hq.png',
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch('/api/hero-content', {
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const data: unknown = await response.json();
+        if (!response.ok) {
+          throw new Error('Failed to load homepage hero content');
+        }
+        if (
+          typeof data !== 'object' ||
+          data === null ||
+          !('headline' in data) ||
+          typeof data.headline !== 'string' ||
+          !('subtitle' in data) ||
+          typeof data.subtitle !== 'string'
+        ) {
+          throw new Error('Invalid homepage hero content response');
+        }
+        setHeroContent({ headline: data.headline, subtitle: data.subtitle });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error('Error loading homepage hero content:', error);
+      });
+
+    return () => controller.abort();
+  }, []);
 
   return (
     <section className="relative hero-section">
@@ -59,8 +96,10 @@ export function HeroSection() {
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center">
             <div className="text-white text-center">
-              <h1 className="text-4xl font-bold mb-4">Proficient Legal</h1>
-              <p className="text-xl">Your Trusted Legal Partner</p>
+              <h1 className="text-4xl font-bold mb-4">
+                {heroContent.headline}
+              </h1>
+              <p className="text-xl">{heroContent.subtitle}</p>
             </div>
           </div>
         )}
@@ -78,7 +117,7 @@ export function HeroSection() {
         <div className="max-w-xl text-white drop-shadow-lg mt-[60px] md:mt-[88px]">
           {/* Animated heading with word-by-word reveal effect */}
           <HeroTextAnimation
-            text="Experience, Expertise, Excellence | Family, Immigration and Commercial Lawyers"
+            text={heroContent.headline}
             className="text-lg sm:text-xl md:text-5xl font-bold mb-4 md:mb-6 text-shadow-lg hero-heading leading-tight tracking-tight text-white"
           />
 
@@ -89,9 +128,7 @@ export function HeroSection() {
             transition={{ duration: 0.8, delay: 1.5 }}
             className="text-sm sm:text-base md:text-xl mb-6 md:mb-8 text-shadow subtitle text-white/90 leading-relaxed tracking-wide"
           >
-            Australia's leading law firm offering expert legal services in
-            family law, property law, and immigration law. Find the best lawyers
-            in Sydney, Melbourne, and across Australia.
+            {heroContent.subtitle}
           </motion.p>
 
           {/* Call-to-action buttons with staggered animations */}
